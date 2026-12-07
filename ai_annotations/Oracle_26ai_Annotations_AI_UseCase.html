@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oracle 26ai – Annotations als Kontext für AI/LLM</title>
+  <style>
+    :root {
+      --red:#F80000; --red-dark:#B00000; --bg:#f6f6f7; --card:#ffffff;
+      --text:#1a1a1a; --muted:#6b6b6b; --line:#e5e5e5; --code:#1e1e1e; --code-text:#f3f3f3;
+      --alt-bg:#fff8f8; --neu-bg:#f6fff8; --neu:#1a7f37;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:var(--bg); line-height:1.45; }
+    header { background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%); color:#fff; padding:40px 24px 32px; }
+    .wrap { max-width:1280px; margin:0 auto; }
+    .eyebrow { font-size:13px; letter-spacing:.12em; text-transform:uppercase; opacity:.9; margin-bottom:10px; }
+    h1 { margin:0; font-size:40px; line-height:1.1; }
+    .subtitle { margin-top:10px; font-size:20px; opacity:.95; max-width:980px; }
+    .meta-line { margin-top:18px; font-size:14px; opacity:.9; display:flex; gap:18px; flex-wrap:wrap; }
+    .pill { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; }
+    main { padding:28px 24px 48px; }
+    .intro { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:22px; }
+    .intro h2 { margin:0 0 8px; font-size:20px; color:var(--red-dark); }
+    .intro p { margin:0 0 10px; color:#333; }
+    .intro p:last-child { margin-bottom:0; }
+    .toc { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin-top:16px; }
+    .toc-item { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:#fafafa; border:1px solid var(--line); border-radius:8px; color:inherit; text-decoration:none; }
+    .toc-item:hover { border-color:#d0d0d0; background:#fff; }
+    .toc-nr { color:var(--red); font-weight:700; font-family: Consolas, monospace; }
+    .feature { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+    .feature-head { display:flex; gap:16px; align-items:flex-start; margin-bottom:16px; }
+    .nr { min-width:44px; height:44px; border-radius:10px; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-family:Consolas,monospace; }
+    .kicker { font-size:12px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+    .feature h2 { margin:0; font-size:28px; line-height:1.2; }
+    .compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .compare.three { grid-template-columns:1fr 1fr 1fr; }
+    .panel { border:1px solid var(--line); border-radius:10px; overflow:hidden; min-width:0; }
+    .panel-label { padding:10px 14px; font-weight:700; font-size:14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .alt .panel-label { background:var(--alt-bg); color:#8a1c1c; }
+    .alt .dot { background:#c43a3a; }
+    .neu .panel-label { background:var(--neu-bg); color:#145a2a; }
+    .neu .dot { background:var(--neu); }
+    .neutral .panel-label { background:#f4f7fb; color:#1f4b7a; }
+    .neutral .dot { background:#3a6ea5; }
+    pre { margin:0; padding:16px; background:var(--code); color:var(--code-text); overflow:auto; font-size:13px; line-height:1.55; min-height:100%; white-space:pre-wrap; word-break:break-word; }
+    code { font-family: Consolas, "Courier New", monospace; }
+    .meta { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
+    .meta-box { padding:12px 14px; background:#fafafa; border:1px solid var(--line); border-radius:8px; }
+    .meta-box.note { background:#fffdf5; }
+    .meta-box.good { background:#f7fff8; border-color:#d7eadb; }
+    .meta-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+    .meta-box p { margin:0; font-size:14px; }
+    .flow { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; margin-top:6px; }
+    .step { background:#fafafa; border:1px solid var(--line); border-radius:10px; padding:14px 12px; }
+    .step-n { font-family:Consolas, monospace; color:var(--red); font-weight:700; font-size:13px; margin-bottom:6px; }
+    .step h3 { margin:0 0 6px; font-size:15px; line-height:1.25; }
+    .step p { margin:0; font-size:13px; color:#444; }
+    .arrow { color:var(--muted); font-size:12px; margin-top:8px; }
+    ul.clean { margin:8px 0 0 18px; padding:0; }
+    ul.clean li { margin:6px 0; }
+    .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#f2f2f2; border:1px solid #e2e2e2; color:#444; margin-left:6px; vertical-align:middle; }
+    footer { padding:24px; color:var(--muted); font-size:13px; text-align:center; }
+    @media (max-width: 1100px) { .flow { grid-template-columns:1fr 1fr; } .compare.three { grid-template-columns:1fr; } }
+    @media (max-width: 980px) { .compare,.meta { grid-template-columns:1fr; } h1 { font-size:32px; } .feature h2 { font-size:24px; } }
+    @media print { body { background:#fff; } header { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .feature { break-inside:avoid; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">Oracle Database 26ai · DWH Engineering · Use Case</div>
+      <h1>Schema Annotations als Kontext für KI-gestützte SQL-Generierung</h1>
+      <div class="subtitle">Wie Oracle-26ai-Annotations einem lokalen LLM genug Fachwissen über das Schema geben, um aus einer natürlichsprachlichen Frage ein passendes SELECT zu erzeugen.</div>
+      <div class="meta-line">
+        <span class="pill">Basis: 01_ai_select_from_annotations.sql</span>
+        <span class="pill">Demo-Schema: DWH26AI_DEMO</span>
+        <span class="pill">LLM: lokal (OpenAI-kompatibel, z. B. LM Studio)</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <section class="intro">
+        <h2>Worum geht es?</h2>
+        <p>Ein LLM kann gutes SQL schreiben – aber nur, wenn es die Bedeutung des Schemas kennt. Spaltennamen allein sind oft mehrdeutig (<code>mgr</code>, <code>comm</code>, <code>sal</code>, <code>kdnr</code>). <strong>Oracle Schema Annotations (26ai)</strong> liefern diese Bedeutung maschinenlesbar direkt aus dem Data Dictionary.</p>
+        <p>Das Skript <code>01_ai_select_from_annotations.sql</code> demonstriert den kompletten Weg: Annotations auslesen → als Kontext an ein lokales LLM senden → generiertes Oracle-SELECT zurückbekommen.</p>
+        <div class="toc">
+          <a class="toc-item" href="#f1"><span class="toc-nr">01</span><span>Das Problem: Schema ohne Bedeutung</span></a>
+          <a class="toc-item" href="#f2"><span class="toc-nr">02</span><span>Annotations: Bedeutung im Schema hinterlegen</span></a>
+          <a class="toc-item" href="#f3"><span class="toc-nr">03</span><span>Demo-Schema mit fachlichen Metadaten</span></a>
+          <a class="toc-item" href="#f4"><span class="toc-nr">04</span><span>End-to-End-Ablauf im Skript</span></a>
+          <a class="toc-item" href="#f5"><span class="toc-nr">05</span><span>Schritt 1: Annotations aus dem Dictionary lesen</span></a>
+          <a class="toc-item" href="#f6"><span class="toc-nr">06</span><span>Schritt 2: Prompt mit Schema-Kontext bauen</span></a>
+          <a class="toc-item" href="#f7"><span class="toc-nr">07</span><span>Schritt 3: Lokaler LLM-Aufruf per UTL_HTTP</span></a>
+          <a class="toc-item" href="#f8"><span class="toc-nr">08</span><span>Beispiel: Natürlichsprachliche Frage → SQL</span></a>
+          <a class="toc-item" href="#f9"><span class="toc-nr">09</span><span>Warum Annotations hier den Unterschied machen</span></a>
+          <a class="toc-item" href="#f10"><span class="toc-nr">10</span><span>Nutzen für DWH-Teams / Fazit</span></a>
+        </div>
+      </section>
+
+    <section class="feature" id="f1">
+      <div class="feature-head">
+        <div class="nr">01</div>
+        <div>
+          <div class="kicker">Ausgangslage</div>
+          <h2>Das Problem: Ein LLM kennt Ihre Tabellen nicht</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>Ohne Kontext — mehrdeutig</div>
+          <pre><code>Frage: "Wer ist der einzige EMP der PRESIDENT ist?"
+
+Was das LLM raten muss:
+- Was bedeutet MGR?
+- Ist "PRESIDENT" ein JOB-Wert?
+- Gibt es fachliche Regeln (z. B. "Boss" = MGR)?
+- Welche Spalten sind relevant/sensibel?
+
+=> Risiko: falsches JOIN, falsche Spalte,
+   erfundene Tabellennamen, unsicheres SQL.</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Mit Annotations — fachlich lesbar</div>
+          <pre><code>TABLE EMP [Description] = Alle Mitarbeiter
+COLUMN EMP.ENAME [PII] = Y
+COLUMN EMP.ENAME [Description] = Mitarbeitername
+COLUMN EMP.JOB   [Description] = Jobtitel
+COLUMN EMP.MGR   [Description] = Vorgesetzter (EMPNO) hier ist der boss enthalten
+COLUMN EMP.SAL   [Description] = Monatsgehalt
+COLUMN EMP.SAL   [Sensitive] = Y
+
+=> Das LLM sieht Bedeutung + Sensitivität
+   direkt aus dem Data Dictionary.</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">Kernidee</div><p>Annotations machen Schema-Metadaten <strong>strukturiert und maschinenlesbar</strong>. Genau das braucht ein LLM als Kontext, um fachlich sinnvolles SQL zu generieren.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Das Skript nutzt bewusst ein <em>lokales</em> LLM (LM Studio, OpenAI-kompatibel). Schema-Kontext verlässt damit nicht die eigene Umgebung.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f2">
+      <div class="feature-head">
+        <div class="nr">02</div>
+        <div>
+          <div class="kicker">Grundlage in Oracle 26ai</div>
+          <h2>Annotations: Bedeutung direkt am Datenbankobjekt hinterlegen</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — ein Kommentar, schwer auszuwerten</div>
+          <pre><code>COMMENT ON COLUMN emp.mgr IS
+  'Vorgesetzter, EMPNO, Boss';
+
+COMMENT ON COLUMN emp.sal IS
+  'Monatsgehalt, sensibel';
+
+-- Freitext: für Menschen ok,
+-- für Tools/LLMs uneinheitlich.</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU (26ai) — benannte Key/Value-Annotations</div>
+          <pre><code>ALTER TABLE DWH26AI_DEMO.EMP ANNOTATIONS (
+  ADD Description 'Alle Mitarbeiter',
+  ADD Owner       'DWH'
+);
+
+ALTER TABLE DWH26AI_DEMO.EMP MODIFY (
+  ename  ANNOTATIONS (ADD PII 'Y', ADD Description 'Mitarbeitername'),
+  job    ANNOTATIONS (ADD Description 'Jobtitel'),
+  mgr    ANNOTATIONS (ADD Description 'Vorgesetzter (EMPNO) hier ist der boss enthalten'),
+  sal    ANNOTATIONS (ADD Description 'Monatsgehalt', ADD Sensitive 'Y'),
+  deptno ANNOTATIONS (ADD Description 'Abteilung (DEPTNO)')
+);</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Fachbegriffe, PII-Kennzeichen, Sensitivität, Owner, Grain, Business Keys – alles als strukturierte Metadaten am Objekt. Dieselbe Quelle kann für Katalog, Maskierung, Data Quality <em>und</em> AI-Kontext genutzt werden.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Annotations ergänzen Kommentare. Mehrere benannte Annotations pro Objekt/Spalte sind möglich und über Dictionary-Views abfragbar.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f3">
+      <div class="feature-head">
+        <div class="nr">03</div>
+        <div>
+          <div class="kicker">Demo-Schema (00_create_demo_schema.sql)</div>
+          <h2>Ein annotiertes Schema als Wissensbasis</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Tabellen im Demo-Schema DWH26AI_DEMO</div>
+          <pre><code>DEPT
+  - Abteilungen (Owner: DWH)
+  - deptno (Business_Key), dname, loc
+
+EMP
+  - Alle Mitarbeiter (Owner: DWH)
+  - ename (PII), job, mgr ("Boss"-Hinweis),
+    sal (Sensitive), deptno (FK)
+
+DIM_KUNDE (SCD2)
+  - Kundenstamm / Dimension
+  - fachliche Schlüssel + beschreibende Attribute
+
+FACT_ORDERS
+  - Faktentabelle Bestellungen
+  - Kennzahlen / Bezüge zur Kundendimension</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Was die Annotations dem LLM verraten</div>
+          <pre><code>Semantik:   "Mitarbeitername", "Jobtitel",
+            "Vorgesetzter ... boss enthalten"
+Sicherheit: PII = Y, Sensitive = Y
+Modell:     Business_Key = Y, FK-Bezug (DEPTNO)
+Ownership:  Owner = DWH
+
+=> Das LLM kann Spalten richtig interpretieren,
+   sensible Felder erkennen und Joins/Filter
+   fachlich begründen (statt raten).</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Gerade in DWH-Schemata (SCD2-Dimensionen, Faktentabellen, technische Spaltennamen) ist fachlicher Kontext entscheidend. Annotations transportieren diesen Kontext dort, wo die Daten liegen: in der Datenbank.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Das Demo-Schema wird per <code>00_create_demo_schema.sql</code> angelegt (inkl. ACL/Grants für UTL_HTTP-Zugriff auf das lokale LLM).</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f4">
+      <div class="feature-head">
+        <div class="nr">04</div>
+        <div>
+          <div class="kicker">01_ai_select_from_annotations.sql</div>
+          <h2>End-to-End-Ablauf: von der Frage zum SQL</h2>
+        </div>
+      </div>
+      <div class="flow">
+        <div class="step">
+          <div class="step-n">01</div>
+          <h3>Frage eingeben</h3>
+          <p>Natürlichsprachliche Frage als Parameter (<code>p_question</code>), z. B. „Liste aller Kunden …“.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <h3>Annotations lesen</h3>
+          <p>Prozedur liest <code>ALL_ANNOTATIONS_USAGE</code> für das Ziel-Schema und sammelt sie als Text.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <h3>Prompt bauen</h3>
+          <p>Systemrolle + Schema-Annotations + Nutzerfrage werden zu einem klaren Prompt kombiniert.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">04</div>
+          <h3>LLM aufrufen</h3>
+          <p>HTTP POST (OpenAI-kompatibel) an lokales LLM via <code>UTL_HTTP</code> / LM Studio.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">05</div>
+          <h3>SQL zurückgeben</h3>
+          <p>Antwort wird aus JSON extrahiert (<code>$.choices[0].message.content</code>) und als CLOB ausgegeben.</p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">Was das Skript bereitstellt</div><p><strong>Teil A:</strong> Netzwerk-ACL/Grants für UTL_HTTP. <strong>Teil B:</strong> Prozedur <code>DWH26AI_DEMO.ASK_LLM_FOR_SELECT</code>. <strong>Teil C:</strong> Beispielaufrufe mit Ausgabe des generierten SQL.</p></div>
+        <div class="meta-box good"><div class="meta-label">Warum in der DB?</div><p>Die Metadaten liegen ohnehin in Oracle. Der Weg „Annotation → Prompt → SQL“ kann damit dort erfolgen, wo Governance, Rechte und Schema-Kontext bereits existieren.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f5">
+      <div class="feature-head">
+        <div class="nr">05</div>
+        <div>
+          <div class="kicker">Skript Teil B · Schritt 1</div>
+          <h2>Annotations aus dem Data Dictionary lesen</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>SQL: Annotations einsammeln</div>
+          <pre><code>SELECT u.object_type,
+       u.object_name,
+       u.column_name,
+       u.annotation_name,
+       u.annotation_value
+  FROM all_annotations_usage u
+  JOIN all_objects o
+    ON o.object_name = u.object_name
+   AND o.object_type = u.object_type
+ WHERE o.owner = UPPER(p_schema)
+   AND u.annotation_name IS NOT NULL
+ ORDER BY u.object_type, u.object_name,
+          u.column_name, u.annotation_name;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Aufbereitung als LLM-Kontext (Text)</div>
+          <pre><code>-- pro Annotation eine Zeile, z. B.:
+TABLE EMP [Description] = Alle Mitarbeiter
+TABLE EMP [Owner] = DWH
+COLUMN EMP.EMPNO [PII] = N
+COLUMN EMP.EMPNO [Business_Key] = Y
+COLUMN EMP.MGR [Description] = Vorgesetzter (EMPNO) hier ist der boss enthalten
+COLUMN EMP.SAL [Sensitive] = Y
+...
+
+-- falls nichts gefunden:
+'(keine Annotations gefunden)'</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Kein manuelles Data-Dictionary-Pflegen in externen Dateien: Die DB ist die Quelle. Neue/angepasste Annotations werden beim nächsten Aufruf automatisch mitgegeben.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Der Join auf <code>ALL_OBJECTS</code> filtert sauber auf das gewünschte Schema. Für produktive Setups kann man zusätzlich nach Objekttypen (TABLE/VIEW) oder Domänen filtern.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f6">
+      <div class="feature-head">
+        <div class="nr">06</div>
+        <div>
+          <div class="kicker">Skript Teil B · Schritt 2</div>
+          <h2>Prompt bauen: Metadaten + Frage = verständlicher Auftrag</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Prompt-Konstruktion im Skript</div>
+          <pre><code>l_prompt :=
+  'Du bist ein Oracle-SQL-Experte. Es liegen Annotations vor. '
+  || 'Verwende nur Oracle Syntax. '
+  || 'Validiere dein Ergebnis mit der Tabellenstruktur.'
+  || 'Gegeben sind die folgenden Schema-Annotations:' || CHR(10)
+  || l_annotations || CHR(10) || CHR(10)
+  || 'Erzeuge ein SELECT-Statement fuer die folgende Frage: '
+  || p_question || CHR(10)
+  || 'Gib nur das SQL-Statement zurueck, ohne Erklaerungen, ohne Markdown.';</code></pre>
+        </div>
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Warum diese Struktur wirkt</div>
+          <pre><code>1. Rolle &amp; Regeln
+   -> "Oracle-SQL-Experte", nur Oracle-Syntax
+
+2. Fachkontext
+   -> Annotations als strukturierte Fakten
+      (Bedeutung, PII, Sensitivität, Keys)
+
+3. Konkrete Aufgabe
+   -> eine natürlichsprachliche Frage
+
+4. Ausgabeformat
+   -> "nur SQL", kein Markdown/Erklärung
+      (maschinell weiterverarbeitbar)</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">Nutzen der Annotations im Prompt</div><p>Das LLM bekommt nicht nur Tabellennamen, sondern <strong>Semantik</strong>: Was ist ein Geschäftsschlüssel? Welche Spalte ist sensibel/PII? Was bedeutet „mgr“ fachlich? Das reduziert Raten und Halluzinationen.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Der Prompt ist bewusst kurz und deterministisch (<code>temperature = 0</code>). Für produktive Fälle kann man zusätzlich Constraints, Beziehungen oder Few-Shot-Beispiele ergänzen.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f7">
+      <div class="feature-head">
+        <div class="nr">07</div>
+        <div>
+          <div class="kicker">Skript Teil B · Schritt 3/4</div>
+          <h2>Lokaler LLM-Aufruf per UTL_HTTP (OpenAI-kompatibel)</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>JSON-Request an LM Studio / lokales LLM</div>
+          <pre><code>SELECT JSON_OBJECT(
+         'model'       VALUE p_model,
+         'messages'    VALUE JSON_ARRAY(
+                            JSON_OBJECT('role' VALUE 'user',
+                                        'content' VALUE l_prompt)
+                          ),
+         'temperature' VALUE 0,
+         'max_tokens'  VALUE 1024
+       )
+  INTO l_request
+  FROM dual;
+
+l_url := 'http://' || p_llm_host || ':' || p_llm_port
+         || '/v1/chat/completions';
+-- POST via UTL_HTTP, Content-Type: application/json</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Antwort lesen &amp; SQL extrahieren</div>
+          <pre><code>-- HTTP-Response vollständig einlesen (CLOB)
+...
+l_sql := JSON_VALUE(
+           l_response,
+           '$.choices[0].message.content'
+           RETURNING CLOB
+         );
+
+IF l_sql IS NULL THEN
+  l_sql := 'FEHLER: '
+        || JSON_VALUE(l_response, '$.error.message' RETURNING CLOB);
+END IF;
+
+p_sql := l_sql;  -- generiertes SELECT zurückgeben</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Das Muster ist einfach und übertragbar: Oracle erzeugt den fachlichen Kontext, das LLM liefert den SQL-Entwurf. Lokal betrieben (LM Studio) bleibt die Datenmodell-Information im eigenen Netz.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Voraussetzung: Netzwerk-ACL für den DB-User/Host/Port (Teil A). Das Skript ist ein Demo-Muster – produktiv wären zusätzlich Auth, Logging, Guardrails, Review und ggf. SQL-Validierung sinnvoll.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f8">
+      <div class="feature-head">
+        <div class="nr">08</div>
+        <div>
+          <div class="kicker">Skript Teil C · Beispielaufrufe</div>
+          <h2>Natürlichsprachliche Frage → generiertes Oracle-SQL</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Beispiel 1: DWH-Frage (Kunden/Umsatz)</div>
+          <pre><code>DWH26AI_DEMO.ASK_LLM_FOR_SELECT(
+  p_schema   => 'DWH26AI_DEMO',
+  p_question => 'Liste aller Kunden mit ihrer E-Mail-Adresse
+                 und der Summe ihrer Bestellungen,
+                 sortiert nach Summe absteigend.',
+  p_sql      => l_sql
+);
+
+-- Das LLM erhält dazu die Annotations aus DIM_KUNDE / FACT_ORDERS
+-- (z. B. Bedeutung von Kunden-ID, E-Mail, Betrag, Beziehung)
+-- und generiert daraus ein Oracle-SELECT.</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Illustratives Ergebnis (Schema-abhängig)</div>
+          <pre><code>SELECT k.kdnr,
+       k.email,
+       SUM(o.betrag) AS summe_bestellungen
+FROM   dwh26ai_demo.dim_kunde k
+JOIN   dwh26ai_demo.fact_orders o
+       ON o.kdnr = k.kdnr
+GROUP  BY k.kdnr, k.email
+ORDER  BY summe_bestellungen DESC;
+
+-- Illustrativ: die konkrete SQL-Form hängt vom
+-- tatsächlichen Demo-Schema/Annotations ab.</code></pre>
+        </div>
+      </div>
+      <div class="compare" style="margin-top:16px;">
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Beispiel 2: semantische Frage (EMP/DEPT)</div>
+          <pre><code>DWH26AI_DEMO.ASK_LLM_FOR_SELECT(
+  p_schema   => 'DWH26AI_DEMO',
+  p_question => 'Wer ist der einzige EMP der PRESIDENT ist ?',
+  p_sql      => l_sql
+);
+
+-- Annotation liefert den entscheidenden Hinweis:
+-- EMP.MGR [Description] = Vorgesetzter (EMPNO)
+--                         hier ist der boss enthalten
+-- EMP.JOB [Description] = Jobtitel</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Erwartete Richtung (im Skript kommentiert)</div>
+          <pre><code>SELECT ENAME
+FROM   EMP
+WHERE  JOB = 'PRESIDENT';
+
+-- Kommentar im Skript zeigt auch eine strengere Variante:
+-- SELECT ENAME FROM EMP
+-- WHERE JOB = 'PRESIDENT' AND MGR IS NULL;
+
+-- Die Annotation "boss enthalten" beim MGR-Feld
+-- hilft dem LLM, die Führungsbeziehung korrekt
+-- zu interpretieren.</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">Was man hier sieht</div><p>Die Frage ist fachlich/natürlichsprachlich. Die Antwort soll <strong>ausführbares Oracle-SQL</strong> sein. Die Brücke dazwischen sind die Annotations: Sie erklären dem Modell, welche Spalten und Beziehungen fachlich gemeint sind.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Generiertes SQL sollte fachlich und technisch geprüft werden (Joins, Filter, Kardinalität, Berechtigungen), bevor es produktiv verwendet wird.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f9">
+      <div class="feature-head">
+        <div class="nr">09</div>
+        <div>
+          <div class="kicker">Nutzen im Use Case</div>
+          <h2>Warum Annotations hier den Unterschied machen</h2>
+        </div>
+      </div>
+      <div class="compare three">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>Ohne Annotations</div>
+          <pre><code>- LLM sieht nur Namen
+  (EMP, MGR, SAL, COMM ...)
+- Bedeutung muss geraten werden
+- PII/Sensitivität unbekannt
+- Fachbegriffe fehlen
+- mehr Prompt-Bastelei außerhalb
+  der Datenbank nötig</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Mit Annotations</div>
+          <pre><code>+ Bedeutung direkt am Objekt
+  (Description, Owner, Grain ...)
++ Business Keys markiert
++ PII/Sensitive sichtbar
++ Domänenwissen im Dictionary
++ Kontext automatisch aktuell</code></pre>
+        </div>
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Wirkung auf SQL-Generierung</div>
+          <pre><code>+ bessere Spaltenauswahl
++ plausiblere Filter/Joins
++ weniger Halluzination
++ nachvollziehbarer Kontext
++ gleiche Quelle für Mensch,
+  Tooling und LLM</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box good"><div class="meta-label">Konkreter Mehrwert</div><p>Annotations verwandeln ein technisches Schema in eine <strong>erklärte Datenlandschaft</strong>. Das ist nicht nur für KI nützlich, sondern auch für Onboarding, Dokumentation, Data Catalogs und Governance.</p></div>
+        <div class="meta-box"><div class="meta-label">DWH-Praxis</div><p>Besonders wertvoll bei historisch gewachsenen DWH-Modellen: kryptische Spaltennamen, SCD2-Logik, fachliche Schlüssel und sensible Attribute werden explizit – ohne externe Schatten-Dokumentation.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f10">
+      <div class="feature-head">
+        <div class="nr">10</div>
+        <div>
+          <div class="kicker">Fazit</div>
+          <h2>Nutzen für DWH-Teams: klein anfangen, sofort Mehrwert</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>Pragmatischer Einstieg</div>
+          <pre><code>1. Kern-Tabellen annotieren
+   (Description, Owner, Grain)
+
+2. Wichtige Spalten ergänzen
+   (Business_Key, PII, Sensitive, fachliche Bedeutung)
+
+3. Annotations im Dictionary abfragen
+   (ALL_ANNOTATIONS_USAGE)
+
+4. Als Kontext an LLM/Tools geben
+   (z. B. ASK_LLM_FOR_SELECT)
+
+5. Ergebnisse prüfen und iterativ verbessern</code></pre>
+        </div>
+        <div class="panel neutral">
+          <div class="panel-label"><span class="dot"></span>Takeaways</div>
+          <pre><code>• Oracle 26ai Annotations sind maschinenlesbare
+  Metadaten direkt im Schema.
+
+• Sie machen implizites Fachwissen explizit.
+
+• Das Skript zeigt einen realistischen Pfad:
+  Dictionary -> Prompt -> lokales LLM -> SQL.
+
+• Nutzen geht über AI hinaus: Governance,
+  Dokumentation, Katalog, Datenqualität.</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">Dateien im Workspace</div><p><code>00_create_demo_schema.sql</code> (Schema + Annotations), <code>01_ai_select_from_annotations.sql</code> (Annotations lesen + LLM fragen), <code>template.html</code> (Vorlagen-Stil), diese Präsentation.</p></div>
+        <div class="meta-box note"><div class="meta-label">Nächster sinnvoller Schritt</div><p>Annotations standardisieren (Namenskonventionen für Keys wie <code>PII</code>, <code>Owner</code>, <code>Grain</code>, <code>Business_Key</code>), damit Mensch und AI denselben Wortschatz nutzen.</p></div>
+      </div>
+    </section>
+
+    </div>
+  </main>
+  <footer>
+    Oracle 26ai · Schema Annotations &amp; AI Use Case · Stand: 07. Dezember 2026
+  </footer>
+</body>
+</html>

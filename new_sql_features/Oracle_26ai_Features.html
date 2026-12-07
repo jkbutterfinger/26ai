@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oracle 26ai – Neue Features für Data-Warehouse-Entwickler</title>
+  <style>
+    :root {
+      --red:#F80000; --red-dark:#B00000; --bg:#f6f6f7; --card:#ffffff;
+      --text:#1a1a1a; --muted:#6b6b6b; --line:#e5e5e5; --code:#1e1e1e; --code-text:#f3f3f3;
+      --alt-bg:#fff8f8; --neu-bg:#f6fff8; --neu:#1a7f37;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:var(--bg); line-height:1.45; }
+    header { background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%); color:#fff; padding:40px 24px 32px; }
+    .wrap { max-width:1280px; margin:0 auto; }
+    .eyebrow { font-size:13px; letter-spacing:.12em; text-transform:uppercase; opacity:.9; margin-bottom:10px; }
+    h1 { margin:0; font-size:40px; line-height:1.1; }
+    .subtitle { margin-top:10px; font-size:20px; opacity:.95; }
+    .meta-line { margin-top:18px; font-size:14px; opacity:.9; display:flex; gap:18px; flex-wrap:wrap; }
+    .pill { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); padding:4px 10px; border-radius:999px; }
+    main { padding:28px 24px 48px; }
+    .intro { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:22px; }
+    .intro h2 { margin:0 0 8px; font-size:20px; color:var(--red-dark); }
+    .intro p { margin:0; color:#333; }
+    .toc { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin-top:16px; }
+    .toc-item { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:#fafafa; border:1px solid var(--line); border-radius:8px; color:inherit; text-decoration:none; }
+    .toc-item:hover { border-color:#d0d0d0; background:#fff; }
+    .toc-nr { color:var(--red); font-weight:700; font-family: Consolas, monospace; }
+    .feature { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+    .feature-head { display:flex; gap:16px; align-items:flex-start; margin-bottom:16px; }
+    .nr { min-width:44px; height:44px; border-radius:10px; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-family:Consolas,monospace; }
+    .kicker { font-size:12px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+    .feature h2 { margin:0; font-size:28px; line-height:1.2; }
+    .compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .panel { border:1px solid var(--line); border-radius:10px; overflow:hidden; min-width:0; }
+    .panel-label { padding:10px 14px; font-weight:700; font-size:14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .alt .panel-label { background:var(--alt-bg); color:#8a1c1c; }
+    .alt .dot { background:#c43a3a; }
+    .neu .panel-label { background:var(--neu-bg); color:#145a2a; }
+    .neu .dot { background:var(--neu); }
+    pre { margin:0; padding:16px; background:var(--code); color:var(--code-text); overflow:auto; font-size:13px; line-height:1.55; min-height:100%; }
+    code { font-family: Consolas, "Courier New", monospace; }
+    .meta { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
+    .meta-box { padding:12px 14px; background:#fafafa; border:1px solid var(--line); border-radius:8px; }
+    .meta-box.note { background:#fffdf5; }
+    .meta-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+    .meta-box p { margin:0; font-size:14px; }
+    footer { padding:24px; color:var(--muted); font-size:13px; text-align:center; }
+    @media (max-width: 980px) { .compare,.meta { grid-template-columns:1fr; } h1 { font-size:32px; } .feature h2 { font-size:24px; } }
+    @media print { body { background:#fff; } header { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .feature { break-inside:avoid; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">Oracle Database 26ai · DWH Engineering</div>
+      <h1>Oracle 26ai: Neue Features für Data-Warehouse-Entwickler</h1>
+      <div class="subtitle">10 Features im Vergleich: alte Syntax / bisheriges Vorgehen vs. neu in 26ai</div>
+      <div class="meta-line">
+        <span class="pill">Version 1.1</span>
+        <span class="pill">Stand: 06. Dezember 2026</span>
+        <span class="pill">Zielgruppe: Senior Oracle-DWH-Entwickler</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <section class="intro">
+        <h2>Überblick</h2>
+        <p>Diese Seite stellt für jedes Feature die <strong>alte Vorgehensweise (bis 19c)</strong> und die <strong>neue 26ai-Syntax/Variante</strong> direkt gegenüber. Die Beispiele sind DWH-nah formuliert; fachliche Hinweise/Validierungspunkte sind pro Feature ausgewiesen.</p>
+        <div class="toc"><a class="toc-item" href="#f1"><span class="toc-nr">01</span><span>Schema Annotations</span></a>
+<a class="toc-item" href="#f2"><span class="toc-nr">02</span><span>Direct Joins für UPDATE/DELETE</span></a>
+<a class="toc-item" href="#f3"><span class="toc-nr">03</span><span>IF [NOT] EXISTS Syntax</span></a>
+<a class="toc-item" href="#f4"><span class="toc-nr">04</span><span>Aggregation Filters</span></a>
+<a class="toc-item" href="#f5"><span class="toc-nr">05</span><span>GROUP BY ALL</span></a>
+<a class="toc-item" href="#f6"><span class="toc-nr">06</span><span>BOOLEAN Datentyp</span></a>
+<a class="toc-item" href="#f7"><span class="toc-nr">07</span><span>DEFAULT ON NULL</span></a>
+<a class="toc-item" href="#f8"><span class="toc-nr">08</span><span>Automatic PL/SQL to SQL Transpiler</span></a>
+<a class="toc-item" href="#f9"><span class="toc-nr">09</span><span>Table Value Constructor</span></a>
+<a class="toc-item" href="#f10"><span class="toc-nr">10</span><span>Enhanced Automatic Materialized Views</span></a>
+<a class="toc-item" href="#f11"><span class="toc-nr">11</span><span>26ai Feature-Highlights (Überblick)</span></a></div>
+      </section>
+      
+    <section class="feature" id="f1">
+      <div class="feature-head">
+        <div class="nr">01</div>
+        <div>
+          <div class="kicker">METADATEN · MASCHINENLESBAR STATT FREITEXT</div>
+          <h2>Schema Annotations</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — ein Freitext pro Objekt</div>
+          <pre><code>COMMENT ON TABLE dim_kunde IS
+  &#x27;Kundenstamm, SCD2, Stand 2026&#x27;;
+
+COMMENT ON COLUMN dim_kunde.kdnr IS
+  &#x27;Kundennummer, kein PII&#x27;;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — benannte Paare, mehrere pro Objekt</div>
+          <pre><code>ALTER TABLE dim_kunde ANNOTATIONS (
+  ADD Description &#x27;Kundenstamm, SCD2&#x27;,
+  ADD Owner       &#x27;DWH-Core&#x27;,
+  ADD Grain       &#x27;kdnr, valid_from&#x27;);
+
+ALTER TABLE dim_kunde MODIFY (
+  kdnr ANNOTATIONS (
+    ADD PII  &#x27;N&#x27;,
+    ADD Business_Key &#x27;Y&#x27;));</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Klassifikation wird maschinenlesbar — Grundlage für Katalog-Sync, Maskierung, Datenqualität und Select-AI-Kontext.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Kommentare bleiben gültig und werden weiter genutzt; Annotations ergänzen sie.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f2">
+      <div class="feature-head">
+        <div class="nr">02</div>
+        <div>
+          <div class="kicker">DML · JOIN STATT KORRELIERTER SUBQUERY</div>
+          <h2>Direct Joins für UPDATE/DELETE</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — korrelierte Subquery</div>
+          <pre><code>UPDATE tgt t
+   SET t.amount =
+       (SELECT s.amount FROM src s
+         WHERE s.id = t.id)
+ WHERE EXISTS (SELECT 1 FROM src s
+                WHERE s.id = t.id);</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — FROM-Klausel direkt in DML</div>
+          <pre><code>UPDATE tgt t
+   SET t.amount = s.amount
+  FROM src s
+ WHERE t.id = s.id;</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Delta-Anwendungen auf Fakten- und Dimensions-Tabellen werden direkt und lesbar — kein MERGE-Trick, keine doppelte Subquery.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Prüfen Sie die Ausführungspläne: Hash-Join-Zugriff kann bei selektiven Delta-Mengen nachteilig sein. (DELETE mit direktem JOIN analog möglich.)</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f3">
+      <div class="feature-head">
+        <div class="nr">03</div>
+        <div>
+          <div class="kicker">DDL · IDEMPOTENTE SKRIPTE</div>
+          <h2>IF [NOT] EXISTS Syntax</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — PL/SQL-Block mit SQLCODE-Prüfung</div>
+          <pre><code>BEGIN
+  EXECUTE IMMEDIATE
+    &#x27;CREATE TABLE stg_load (id NUMBER)&#x27;;
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE;
+    END IF;
+END;
+/</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — deklarativ und wiederholbar</div>
+          <pre><code>CREATE TABLE IF NOT EXISTS stg_load (
+  id NUMBER
+);
+
+DROP TABLE IF EXISTS stg_load_old;</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Schema-Deployments und tägliche Partition-DDL laufen mehrfach (Retry, Rollback, Pipeline-Neustart) – ohne Maskierung echter Fehler.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>IF NOT EXISTS prüft die Existenz, nicht die Struktur: ein vorhandenes Objekt mit abweichender Definition wird stillschweigend akzeptiert.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f4">
+      <div class="feature-head">
+        <div class="nr">04</div>
+        <div>
+          <div class="kicker">ANALYTICS · FILTER IN DER AGGREGATION</div>
+          <h2>Aggregation Filters</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — CASE-Konstruktion</div>
+          <pre><code>SELECT COUNT(CASE WHEN amount &gt; 1000 THEN 1 END) AS big_orders
+  FROM orders;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — FILTER-Klausel im Aggregat</div>
+          <pre><code>SELECT COUNT(*) FILTER (WHERE amount &gt; 1000) AS big_orders
+  FROM orders;</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Anwendungen mit komplexen Analysebedingungen (z. B. mehrere KPIs in einer Abfrage) lassen sich klarer formulieren.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Mehrere FILTER-Ausdrücke pro SELECT sind möglich; CASE bleibt für komplexe Nicht-Standard-Bedingungen nützlich.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f5">
+      <div class="feature-head">
+        <div class="nr">05</div>
+        <div>
+          <div class="kicker">GROUP BY · AUTOMATISCHE GRUPPIERUNG</div>
+          <h2>GROUP BY ALL</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — explizite Gruppenspalten</div>
+          <pre><code>SELECT d.dname, e.job,
+       COUNT(*) AS anzahl,
+       ROUND(AVG(e.sal), 2) AS avg_sal
+FROM   scott.emp e
+JOIN   scott.dept d ON d.deptno = e.deptno
+GROUP  BY d.dname, e.job;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — GROUP BY ALL</div>
+          <pre><code>SELECT d.dname, e.job,
+       COUNT(*) AS anzahl,
+       ROUND(AVG(e.sal), 2) AS avg_sal
+FROM   scott.emp e
+JOIN   scott.dept d ON d.deptno = e.deptno
+GROUP  BY ALL;</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Bei breiten Reports mit vielen Dimensionen entfällt das fehleranfällige Wiederholen aller nicht-aggregierten Spalten/Ausdrücke im GROUP BY.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Ab Oracle 23ai/26ai (23.9). <code>GROUP BY ALL</code> gruppiert automatisch über alle nicht-aggregierten Select-Ausdrücke; Aliase können zusätzlich in GROUP BY/HAVING verwendet werden.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f6">
+      <div class="feature-head">
+        <div class="nr">06</div>
+        <div>
+          <div class="kicker">BOOLEAN · ECHTER TYP STATT CHAR(1)</div>
+          <h2>BOOLEAN Datentyp</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — CHAR(1) mit CHECK-Constraint</div>
+          <pre><code>is_current CHAR(1) DEFAULT &#x27;Y&#x27;
+  CHECK (is_current IN (&#x27;Y&#x27;,&#x27;N&#x27;)),</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — echtes BOOLEAN</div>
+          <pre><code>is_current BOOLEAN DEFAULT TRUE,</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>SCD2-Flags und Qualitätskennzeichen verlieren das Y/N↔1/0-Mapping zwischen Staging, Core und Semantic Layer.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Schnittstellen prüfen: BOOLEAN-Abbildung in Treiber/ETL-Tools (JDBC/ODBC/CSV) kann abweichen.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f7">
+      <div class="feature-head">
+        <div class="nr">07</div>
+        <div>
+          <div class="kicker">DEFAULT · NULL WIRD DURCH DEFAULT ERSETZT</div>
+          <h2>DEFAULT ON NULL</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — NVL/Trigger/Anwendungslogik</div>
+          <pre><code>UPDATE stg_employee
+   SET name = NVL(name, &#x27;unknown&#x27;);</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — spaltenbasiert (DEFAULT ON NULL)</div>
+          <pre><code>CREATE TABLE stg_employee (
+  name VARCHAR2(100) DEFAULT ON NULL &#x27;unknown&#x27;
+);</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Einfacher Umgang mit Default-Anforderungen in Load- und Staging-Prozessen.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Demo auf 26ai Free zeigt: explizites NULL beim INSERT wird durch Default ersetzt. UPDATE auf NULL kann je nach Version/Constraint-Verhalten als NOT-NULL-Verletzung (ORA-01407) reagieren – Verhalten validieren.</p></div>
+      </div>
+    </section>
+    <section class="feature" id="f8">
+      <div class="feature-head">
+        <div class="nr">08</div>
+        <div>
+          <div class="kicker">PL/SQL · WENIGER KONTEXTWECHSEL</div>
+          <h2>Automatic PL/SQL to SQL Transpiler</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — PL/SQL-Funktion wird als PL/SQL aufgerufen</div>
+          <pre><code>SELECT myFunc(col) FROM t;
+-- SQL -&gt; PL/SQL Kontextwechsel pro Zeile möglich</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — gleicher Aufruf, Optimizer kann transpilieren</div>
+          <pre><code>SELECT myFunc(col) FROM t;
+-- eligible PL/SQL kann vom Optimizer
+-- nach SQL transpiliert werden</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Häufige Skalarfunktionen in SQL (z. B. Normalisierung/Berechnung) können ohne Code-Umbau profitieren.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Nachweis ist optimizer-/versionsabhängig (Explain Plan/SQL-Analyse). Nicht jede PL/SQL-Funktion ist transpiler-eligible.</p></div>
+      </div>
+    </section>
+    
+    <section class="feature" id="f9">
+      <div class="feature-head">
+        <div class="nr">09</div>
+        <div>
+          <div class="kicker">SQL · MEHRZEILIGE WERTE DIREKT IM STATEMENT</div>
+          <h2>Table Value Constructor</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — mehrere SELECTs mit UNION ALL / Dual</div>
+          <pre><code>SELECT 10 AS dept_id, 'DWH'      AS name FROM dual
+UNION ALL
+SELECT 20 AS dept_id, 'FINANCE'  AS name FROM dual
+UNION ALL
+SELECT 30 AS dept_id, 'SALES'    AS name FROM dual;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — VALUES-Klausel (Table Value Constructor)</div>
+          <pre><code>SELECT *
+FROM (VALUES
+  (10, 'DWH'),
+  (20, 'FINANCE'),
+  (30, 'SALES')
+) dept(dept_id, name);</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Kleine Lookup-/Mapping-Mengen, Seed-Daten und Testfälle lassen sich kompakt und lesbar direkt in SQL formulieren (ohne Hilfstabelle/UNION-Kaskade).</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Ideal für kleine, statische Wertemengen in Skripten/CTEs; für große oder pflegbare Stammdaten bleibt eine Tabelle die bessere Wahl.</p></div>
+      </div>
+    </section>
+<section class="feature" id="f10">
+      <div class="feature-head">
+        <div class="nr">10</div>
+        <div>
+          <div class="kicker">MV · AGGREGATION &amp; REFRESH</div>
+          <h2>Enhanced Automatic Materialized Views</h2>
+        </div>
+      </div>
+      <div class="compare">
+        <div class="panel alt">
+          <div class="panel-label"><span class="dot"></span>ALT — manuelle MV-Pflege (Beispiel)</div>
+          <pre><code>CREATE MATERIALIZED VIEW mv_sales
+REFRESH COMPLETE ON DEMAND
+AS
+SELECT dept_id, SUM(sale_amount) s
+FROM sales GROUP BY dept_id;</code></pre>
+        </div>
+        <div class="panel neu">
+          <div class="panel-label"><span class="dot"></span>NEU — Enhanced/Automatic MV-Fähigkeiten (Demo-Grundmuster)</div>
+          <pre><code>CREATE MATERIALIZED VIEW mv_sales
+  BUILD IMMEDIATE
+  REFRESH COMPLETE ON DEMAND
+AS
+SELECT dept_id, COUNT(*) cnt, SUM(sale_amount) s
+FROM sales GROUP BY dept_id;
+
+EXEC DBMS_MVIEW.REFRESH(&#x27;MV_SALES&#x27;,&#x27;C&#x27;);</code></pre>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-box"><div class="meta-label">DWH-Relevanz</div><p>Materialized Views beschleunigen wiederkehrende DWH-Aggregationen; Refresh/Rewrite-Fähigkeiten reduzieren Pflegeaufwand.</p></div>
+        <div class="meta-box note"><div class="meta-label">Hinweis</div><p>Das konkrete 26ai-&quot;Enhanced Automatic&quot;-Delta (Advisor/Auto-Management/Rewrite) ist versions-/konfigurationsabhängig und sollte gegen Release Notes validiert werden.</p></div>
+      </div>
+    </section>
+
+    <section class="feature" id="f11">
+      <div class="feature-head">
+        <div class="nr">11</div>
+        <div>
+          <div class="kicker">ÜBERBLICK · OFFIZIELLE 26AI-HIGHLIGHTS</div>
+          <h2>Oracle AI Database 26ai – Feature-Highlights</h2>
+        </div>
+      </div>
+      <div class="meta" style="grid-template-columns: 1fr;">
+        <div class="meta-box">
+          <div class="meta-label">Einordnung</div>
+          <p>Oracle AI Database 26ai ist die Long-Term-Support-Release der 23ai-Codebasis (23.26.x). Viele Features kamen schrittweise in 23.x hinzu; die offiziellen 26ai-Highlights sind u. a.:</p>
+          <ul style="margin:10px 0 0 18px; line-height:1.7;">
+            <li><strong>AI Vector Search:</strong> Semantische Suche über Vektoren direkt in der Datenbank (für KI-/RAG-Workloads).</li>
+            <li><strong>JSON-Relational Duality Views:</strong> Dieselben Daten transparent als relationale Tabellen und als JSON-Dokumente lesen/schreiben.</li>
+            <li><strong>Operational Property Graphs in SQL (SQL/PGQ):</strong> Graphabfragen/Analysen direkt in SQL auf operativen Daten.</li>
+            <li><strong>Microservice-Unterstützung:</strong> Verbesserungen für transaktionsübergreifende Microservice-Szenarien.</li>
+            <li><strong>Lock-Free Reservations:</strong> Teilbeträge/Reservierungen auf Spaltenwerten (z. B. Kontostand/Bestand) ohne Row-Lock-Konflikte.</li>
+            <li><strong>Kafka-APIs für TxEventQ:</strong> Kafka-Anwendungen können mit wenig Änderungen direkt gegen Transactional Event Queues laufen.</li>
+            <li><strong>JavaScript Stored Procedures (MLE/JS):</strong> Stored Procedures/Module in JavaScript in der DB.</li>
+            <li><strong>Priority Transactions:</strong> Niedrig priorisierte, blockierende Transaktionen können automatisch abgebrochen werden.</li>
+            <li><strong>Data Use Case Domains:</strong> Spalten semantisch typisieren (z. B. E-Mail, URL, Währung) für Validierung/Code-Generierung.</li>
+            <li><strong>SQL-/Datentyp-Erweiterungen (Auswahl):</strong> <code>BOOLEAN</code> in SQL, direkte Joins bei <code>UPDATE</code>/<code>DELETE</code>, <code>SELECT</code> ohne <code>FROM</code>, <code>GROUP BY</code> per Alias/Position, Unicode-15.0-Unterstützung.</li>
+            <li><strong>Verbesserte In-Database Machine-Learning-Algorithmen.</strong></li>
+            <li><strong>Sharding-Enhancements</strong> (u. a. Raft-Replikation/vereinfachte Verwaltung).</li>
+            <li><strong>Schema Privileges:</strong> Rechte auf Schema-Ebene vergeben (<code>GRANT ... ON SCHEMA ...</code>).</li>
+            <li><strong><code>DB_DEVELOPER_ROLE</code>:</strong> Vordefinierte Rolle für Anwendungsentwickler.</li>
+            <li><strong>SQL Firewall</strong> in der Datenbank enthalten (Schutz/Blockieren ungewöhnlicher SQLs).</li>
+            <li><strong>Azure AD OAuth2-Integration</strong> für Anmeldung/SSO.</li>
+            <li><strong>Oracle DB als Redis-Server</strong> (Redis-kompatible Nutzung, inkl. True Cache/ADG-Szenarien).</li>
+          </ul>
+          <p style="margin-top:12px; font-size:0.95em; color:#555;">Quelle: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/intro_feature_highlights.html">Oracle AI Database 26ai New Features – Feature Highlights</a></p>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <footer>
+    Oracle 26ai Feature-Vergleich · DWH-Engineering · Generiert für FREEPDB1-Demo (SQL-Skripte im Ordner <code>sql/</code>)
+  </footer>
+</body>
+</html>
